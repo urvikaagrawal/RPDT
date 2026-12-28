@@ -157,16 +157,6 @@ export function GrievanceSection({
         </p>
       </div>
 
-      {/* Prototype Demonstration Notice */}
-      <div className="mb-8 p-4 rounded-xl border border-border-hairline bg-surface-muted flex items-start gap-3">
-        <AlertCircle className="w-5 h-5 text-forest shrink-0 mt-0.5" strokeWidth={1.75} />
-        <div>
-          <p className="text-sm font-semibold text-ink">{t.grievance.demoBannerTitle}</p>
-          <p className="text-sm text-ink-muted leading-relaxed mt-0.5">
-            {t.grievance.demoBannerBody}
-          </p>
-        </div>
-      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_0.85fr] gap-8 items-start">
         {/* Form or Confirmation */}

@@ -212,23 +212,27 @@ app.post('/api/chat', async (req, res) => {
     let usedGrounding = true;
 
     try {
-      interaction = await ai.interactions.create({
-        model: 'gemini-helium',
-        input: inputBlocks,
-        system_instruction: systemInstruction,
-        tools: [{ type: 'google_search' }],
-        store: false,
-      });
+      interaction = await ai.interactions.create(
+        {
+          model: 'gemini-3.5-flash-lite',
+          input: inputBlocks,
+          system_instruction: systemInstruction,
+          tools: [{ type: 'google_search' }],
+          store: false,
+        },
+        { maxRetries: 0 },
+      );
     } catch (groundingErr: unknown) {
       const errStatus =
         groundingErr && typeof groundingErr === 'object' && 'status' in groundingErr
           ? Number((groundingErr as { status?: number }).status)
           : 0;
-      // Only fall back to ungrounded call if the tool itself was rejected (400), never mask auth/quota errors
-      if (errStatus === 400) {
+      // Fall back to ungrounded call if the google_search tool is rejected (400) or quota-limited (429).
+      // Any auth or model quota error will still propagate from the ungrounded call below.
+      if (errStatus === 400 || errStatus === 429) {
         usedGrounding = false;
         interaction = await ai.interactions.create({
-          model: 'gemini-helium',
+          model: 'gemini-3.5-flash-lite',
           input: inputBlocks,
           system_instruction: systemInstruction,
           store: false,
@@ -330,7 +334,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Krishi Mitra server listening on http://0.0.0.0:${PORT}`);
+    console.log(`Krishi Mitra server listening on http://localhost:${PORT}`);
   });
 }
 
